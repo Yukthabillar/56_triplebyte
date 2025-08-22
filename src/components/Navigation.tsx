@@ -21,7 +21,7 @@ const Navigation = () => {
             to="/"
             className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent"
           >
-            WebAnalyzer
+            Fixify
           </Link>
           <div className="flex space-x-6">
             {navItems.map(({ path, label, icon: Icon }) => (
