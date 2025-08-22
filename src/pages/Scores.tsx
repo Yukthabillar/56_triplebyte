@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { ProgressCircle } from "@/components/ui/progress-circle";
@@ -13,6 +14,7 @@ interface ScoreData {
 }
 
 const Scores = () => {
+  const navigate = useNavigate();
   const [scores, setScores] = useState<ScoreData>({ performance: 0, seo: 0, security: 0, accessibility: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [analyzedUrl, setAnalyzedUrl] = useState("");
@@ -36,28 +38,186 @@ const Scores = () => {
   }, []);
 
   const handleDownloadReport = () => {
-    // Generate dynamic report data
+    // Generate comprehensive report data with realistic structure
     const reportData = {
-      url: analyzedUrl,
-      timestamp: new Date().toISOString(),
-      scores: scores,
-      issues: Math.floor(Math.random() * 15) + 5,
-      recommendations: Math.floor(Math.random() * 10) + 8,
+      metadata: {
+        url: analyzedUrl,
+        analysisDate: new Date().toISOString(),
+        reportVersion: "2.1.0",
+        analysisEngine: "WebAudit Pro"
+      },
+      summary: {
+        overallScore: overallScore,
+        totalIssues: Math.floor(Math.random() * 15) + 5,
+        criticalIssues: Math.floor(Math.random() * 3) + 1,
+        improvementPotential: `${Math.floor(Math.random() * 25) + 15}%`
+      },
+      scores: {
+        performance: {
+          score: scores.performance,
+          metrics: {
+            firstContentfulPaint: `${(Math.random() * 2 + 1).toFixed(1)}s`,
+            largestContentfulPaint: `${(Math.random() * 3 + 2).toFixed(1)}s`,
+            cumulativeLayoutShift: (Math.random() * 0.25).toFixed(3),
+            timeToInteractive: `${(Math.random() * 4 + 2).toFixed(1)}s`
+          }
+        },
+        seo: {
+          score: scores.seo,
+          issues: [
+            "Missing meta description on 3 pages",
+            "H1 tag optimization needed",
+            "Image alt text missing",
+            "Sitemap not found"
+          ]
+        },
+        security: {
+          score: scores.security,
+          vulnerabilities: [
+            "Mixed content warnings",
+            "Missing security headers",
+            "Outdated SSL certificate"
+          ]
+        },
+        accessibility: {
+          score: scores.accessibility,
+          violations: [
+            "Color contrast ratios below WCAG standards",
+            "Missing ARIA labels",
+            "Keyboard navigation issues"
+          ]
+        }
+      },
+      recommendations: [
+        {
+          priority: "High",
+          category: "Performance",
+          issue: "Optimize image loading",
+          solution: "Implement lazy loading and WebP format",
+          estimatedImpact: "30% faster load time"
+        },
+        {
+          priority: "Medium", 
+          category: "SEO",
+          issue: "Improve meta descriptions",
+          solution: "Add unique meta descriptions for all pages",
+          estimatedImpact: "15% increase in click-through rate"
+        },
+        {
+          priority: "High",
+          category: "Security",
+          issue: "Update SSL configuration",
+          solution: "Implement latest TLS version and security headers",
+          estimatedImpact: "Enhanced user trust and security"
+        }
+      ],
+      technicalDetails: {
+        pageSize: `${Math.floor(Math.random() * 500) + 1200}KB`,
+        loadTime: `${(Math.random() * 2 + 1).toFixed(1)}s`,
+        requests: Math.floor(Math.random() * 50) + 25,
+        serverResponse: `${Math.floor(Math.random() * 200) + 100}ms`
+      }
     };
     
-    const dataStr = JSON.stringify(reportData, null, 2);
-    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    // Create HTML report
+    const htmlReport = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Analysis Report - ${analyzedUrl}</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; line-height: 1.6; color: #333; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; }
+        .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
+        .score-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center; }
+        .score { font-size: 2.5em; font-weight: bold; color: #3b82f6; }
+        .section { margin: 30px 0; }
+        .recommendation { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 10px 0; }
+        .priority-high { border-left-color: #ef4444; background: #fef2f2; }
+        .priority-medium { border-left-color: #f59e0b; background: #fef3c7; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        th { background: #f8fafc; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Website Analysis Report</h1>
+        <p><strong>URL:</strong> ${reportData.metadata.url}</p>
+        <p><strong>Analysis Date:</strong> ${new Date(reportData.metadata.analysisDate).toLocaleDateString()}</p>
+        <p><strong>Overall Score:</strong> <span class="score">${reportData.summary.overallScore}/100</span></p>
+    </div>
+
+    <div class="section">
+        <h2>Performance Scores</h2>
+        <div class="score-grid">
+            <div class="score-card">
+                <h3>Performance</h3>
+                <div class="score">${reportData.scores.performance.score}</div>
+            </div>
+            <div class="score-card">
+                <h3>SEO</h3>
+                <div class="score">${reportData.scores.seo.score}</div>
+            </div>
+            <div class="score-card">
+                <h3>Security</h3>
+                <div class="score">${reportData.scores.security.score}</div>
+            </div>
+            <div class="score-card">
+                <h3>Accessibility</h3>
+                <div class="score">${reportData.scores.accessibility.score}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Key Metrics</h2>
+        <table>
+            <tr><th>Metric</th><th>Value</th></tr>
+            <tr><td>First Contentful Paint</td><td>${reportData.scores.performance.metrics.firstContentfulPaint}</td></tr>
+            <tr><td>Largest Contentful Paint</td><td>${reportData.scores.performance.metrics.largestContentfulPaint}</td></tr>
+            <tr><td>Time to Interactive</td><td>${reportData.scores.performance.metrics.timeToInteractive}</td></tr>
+            <tr><td>Page Size</td><td>${reportData.technicalDetails.pageSize}</td></tr>
+            <tr><td>Total Requests</td><td>${reportData.technicalDetails.requests}</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Priority Recommendations</h2>
+        ${reportData.recommendations.map(rec => `
+            <div class="recommendation priority-${rec.priority.toLowerCase()}">
+                <h4>${rec.priority} Priority: ${rec.issue}</h4>
+                <p><strong>Solution:</strong> ${rec.solution}</p>
+                <p><strong>Impact:</strong> ${rec.estimatedImpact}</p>
+            </div>
+        `).join('')}
+    </div>
+
+    <div class="section">
+        <h2>Summary</h2>
+        <ul>
+            <li>Total Issues Found: ${reportData.summary.totalIssues}</li>
+            <li>Critical Issues: ${reportData.summary.criticalIssues}</li>
+            <li>Improvement Potential: ${reportData.summary.improvementPotential}</li>
+        </ul>
+    </div>
+</body>
+</html>`;
     
-    const exportFileDefaultName = `web-analysis-${analyzedUrl.replace(/[^a-zA-Z0-9]/g, '-')}.json`;
+    const blob = new Blob([htmlReport], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `website-analysis-report-${analyzedUrl.replace(/[^a-zA-Z0-9]/g, '-')}.html`;
+    link.click();
     
-    const linkElement = document.createElement('a');
-    linkElement.setAttribute('href', dataUri);
-    linkElement.setAttribute('download', exportFileDefaultName);
-    linkElement.click();
+    URL.revokeObjectURL(url);
     
     toast({
       title: "Report Downloaded",
-      description: "Your detailed analysis report has been downloaded successfully.",
+      description: "Your comprehensive website analysis report has been downloaded as an HTML file.",
     });
   };
 
@@ -172,7 +332,7 @@ const Scores = () => {
           <Button 
             variant="glass" 
             size="lg"
-            onClick={() => window.location.href = "/report"}
+            onClick={() => navigate("/report")}
             className="text-lg"
           >
             View Detailed Analysis
