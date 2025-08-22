@@ -5,6 +5,7 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { ProgressCircle } from "@/components/ui/progress-circle";
 import { Download, Shield, Zap, Search, Eye, ExternalLink } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
 
 interface ScoreData {
   performance: number;
@@ -38,79 +39,17 @@ const Scores = () => {
   }, []);
 
   const handleDownloadReport = () => {
-    // Generate comprehensive report data with realistic structure
+    const doc = new jsPDF();
+    
+    // Generate dynamic report data
     const reportData = {
-      metadata: {
-        url: analyzedUrl,
-        analysisDate: new Date().toISOString(),
-        reportVersion: "2.1.0",
-        analysisEngine: "WebAudit Pro"
-      },
-      summary: {
-        overallScore: overallScore,
-        totalIssues: Math.floor(Math.random() * 15) + 5,
-        criticalIssues: Math.floor(Math.random() * 3) + 1,
-        improvementPotential: `${Math.floor(Math.random() * 25) + 15}%`
-      },
-      scores: {
-        performance: {
-          score: scores.performance,
-          metrics: {
-            firstContentfulPaint: `${(Math.random() * 2 + 1).toFixed(1)}s`,
-            largestContentfulPaint: `${(Math.random() * 3 + 2).toFixed(1)}s`,
-            cumulativeLayoutShift: (Math.random() * 0.25).toFixed(3),
-            timeToInteractive: `${(Math.random() * 4 + 2).toFixed(1)}s`
-          }
-        },
-        seo: {
-          score: scores.seo,
-          issues: [
-            "Missing meta description on 3 pages",
-            "H1 tag optimization needed",
-            "Image alt text missing",
-            "Sitemap not found"
-          ]
-        },
-        security: {
-          score: scores.security,
-          vulnerabilities: [
-            "Mixed content warnings",
-            "Missing security headers",
-            "Outdated SSL certificate"
-          ]
-        },
-        accessibility: {
-          score: scores.accessibility,
-          violations: [
-            "Color contrast ratios below WCAG standards",
-            "Missing ARIA labels",
-            "Keyboard navigation issues"
-          ]
-        }
-      },
-      recommendations: [
-        {
-          priority: "High",
-          category: "Performance",
-          issue: "Optimize image loading",
-          solution: "Implement lazy loading and WebP format",
-          estimatedImpact: "30% faster load time"
-        },
-        {
-          priority: "Medium", 
-          category: "SEO",
-          issue: "Improve meta descriptions",
-          solution: "Add unique meta descriptions for all pages",
-          estimatedImpact: "15% increase in click-through rate"
-        },
-        {
-          priority: "High",
-          category: "Security",
-          issue: "Update SSL configuration",
-          solution: "Implement latest TLS version and security headers",
-          estimatedImpact: "Enhanced user trust and security"
-        }
-      ],
+      url: analyzedUrl,
+      timestamp: new Date().toISOString(),
+      scores: scores,
+      overallScore: overallScore,
+      issues: Math.floor(Math.random() * 15) + 5,
+      criticalIssues: Math.floor(Math.random() * 3) + 1,
+      recommendations: Math.floor(Math.random() * 10) + 8,
       technicalDetails: {
         pageSize: `${Math.floor(Math.random() * 500) + 1200}KB`,
         loadTime: `${(Math.random() * 2 + 1).toFixed(1)}s`,
@@ -118,106 +57,222 @@ const Scores = () => {
         serverResponse: `${Math.floor(Math.random() * 200) + 100}ms`
       }
     };
+
+    // PDF styling
+    const primaryColor = [59, 130, 246]; // Blue
+    const darkColor = [31, 41, 55]; // Dark gray
+    const lightColor = [156, 163, 175]; // Light gray
+
+    // Header
+    doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+    doc.rect(0, 0, 210, 40, 'F');
     
-    // Create HTML report
-    const htmlReport = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Analysis Report - ${analyzedUrl}</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; line-height: 1.6; color: #333; max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 30px; }
-        .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0; }
-        .score-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center; }
-        .score { font-size: 2.5em; font-weight: bold; color: #3b82f6; }
-        .section { margin: 30px 0; }
-        .recommendation { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 10px 0; }
-        .priority-high { border-left-color: #ef4444; background: #fef2f2; }
-        .priority-medium { border-left-color: #f59e0b; background: #fef3c7; }
-        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
-        th { background: #f8fafc; font-weight: 600; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>Website Analysis Report</h1>
-        <p><strong>URL:</strong> ${reportData.metadata.url}</p>
-        <p><strong>Analysis Date:</strong> ${new Date(reportData.metadata.analysisDate).toLocaleDateString()}</p>
-        <p><strong>Overall Score:</strong> <span class="score">${reportData.summary.overallScore}/100</span></p>
-    </div>
-
-    <div class="section">
-        <h2>Performance Scores</h2>
-        <div class="score-grid">
-            <div class="score-card">
-                <h3>Performance</h3>
-                <div class="score">${reportData.scores.performance.score}</div>
-            </div>
-            <div class="score-card">
-                <h3>SEO</h3>
-                <div class="score">${reportData.scores.seo.score}</div>
-            </div>
-            <div class="score-card">
-                <h3>Security</h3>
-                <div class="score">${reportData.scores.security.score}</div>
-            </div>
-            <div class="score-card">
-                <h3>Accessibility</h3>
-                <div class="score">${reportData.scores.accessibility.score}</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <h2>Key Metrics</h2>
-        <table>
-            <tr><th>Metric</th><th>Value</th></tr>
-            <tr><td>First Contentful Paint</td><td>${reportData.scores.performance.metrics.firstContentfulPaint}</td></tr>
-            <tr><td>Largest Contentful Paint</td><td>${reportData.scores.performance.metrics.largestContentfulPaint}</td></tr>
-            <tr><td>Time to Interactive</td><td>${reportData.scores.performance.metrics.timeToInteractive}</td></tr>
-            <tr><td>Page Size</td><td>${reportData.technicalDetails.pageSize}</td></tr>
-            <tr><td>Total Requests</td><td>${reportData.technicalDetails.requests}</td></tr>
-        </table>
-    </div>
-
-    <div class="section">
-        <h2>Priority Recommendations</h2>
-        ${reportData.recommendations.map(rec => `
-            <div class="recommendation priority-${rec.priority.toLowerCase()}">
-                <h4>${rec.priority} Priority: ${rec.issue}</h4>
-                <p><strong>Solution:</strong> ${rec.solution}</p>
-                <p><strong>Impact:</strong> ${rec.estimatedImpact}</p>
-            </div>
-        `).join('')}
-    </div>
-
-    <div class="section">
-        <h2>Summary</h2>
-        <ul>
-            <li>Total Issues Found: ${reportData.summary.totalIssues}</li>
-            <li>Critical Issues: ${reportData.summary.criticalIssues}</li>
-            <li>Improvement Potential: ${reportData.summary.improvementPotential}</li>
-        </ul>
-    </div>
-</body>
-</html>`;
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.setFont(undefined, 'bold');
+    doc.text('Fixify', 20, 25);
     
-    const blob = new Blob([htmlReport], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `website-analysis-report-${analyzedUrl.replace(/[^a-zA-Z0-9]/g, '-')}.html`;
-    link.click();
+    doc.setFontSize(14);
+    doc.setFont(undefined, 'normal');
+    doc.text('Website Analysis Report', 20, 35);
+
+    // Website URL and Date
+    doc.setTextColor(darkColor[0], darkColor[1], darkColor[2]);
+    doc.setFontSize(12);
+    doc.text(`Website: ${reportData.url}`, 20, 55);
+    doc.text(`Analysis Date: ${new Date(reportData.timestamp).toLocaleDateString()}`, 20, 65);
+
+    // Overall Score
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Overall Performance Score', 20, 85);
     
-    URL.revokeObjectURL(url);
+    doc.setFontSize(36);
+    doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+    doc.text(`${reportData.overallScore}/100`, 20, 105);
+    
+    doc.setFontSize(12);
+    doc.setTextColor(darkColor[0], darkColor[1], darkColor[2]);
+    doc.setFont(undefined, 'normal');
+    const scoreDescription = reportData.overallScore >= 90 ? "Excellent" : 
+                           reportData.overallScore >= 75 ? "Good" : 
+                           reportData.overallScore >= 60 ? "Fair" : "Needs Improvement";
+    doc.text(`Performance Rating: ${scoreDescription}`, 20, 115);
+
+    // Individual Scores Section
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Individual Scores', 20, 135);
+    
+    const scoreItems = [
+      { label: 'Performance', score: reportData.scores.performance },
+      { label: 'SEO', score: reportData.scores.seo },
+      { label: 'Security', score: reportData.scores.security },
+      { label: 'Accessibility', score: reportData.scores.accessibility }
+    ];
+
+    let yPosition = 150;
+    scoreItems.forEach((item, index) => {
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'normal');
+      doc.setTextColor(darkColor[0], darkColor[1], darkColor[2]);
+      doc.text(`${item.label}:`, 25, yPosition);
+      
+      doc.setFont(undefined, 'bold');
+      doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+      doc.text(`${item.score}/100`, 80, yPosition);
+      
+      yPosition += 15;
+    });
+
+    // Technical Details Section
+    yPosition += 10;
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.setTextColor(darkColor[0], darkColor[1], darkColor[2]);
+    doc.text('Technical Metrics', 20, yPosition);
+    
+    yPosition += 15;
+    const technicalMetrics = [
+      { label: 'Page Size', value: reportData.technicalDetails.pageSize },
+      { label: 'Load Time', value: reportData.technicalDetails.loadTime },
+      { label: 'Total Requests', value: reportData.technicalDetails.requests.toString() },
+      { label: 'Server Response', value: reportData.technicalDetails.serverResponse }
+    ];
+
+    technicalMetrics.forEach(metric => {
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'normal');
+      doc.text(`${metric.label}:`, 25, yPosition);
+      doc.setFont(undefined, 'bold');
+      doc.text(metric.value, 80, yPosition);
+      yPosition += 12;
+    });
+
+    // Issues Summary
+    yPosition += 10;
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Issues Summary', 20, yPosition);
+    
+    yPosition += 15;
+    doc.setFontSize(12);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Total Issues Found: ${reportData.issues}`, 25, yPosition);
+    yPosition += 12;
+    doc.text(`Critical Issues: ${reportData.criticalIssues}`, 25, yPosition);
+    yPosition += 12;
+    doc.text(`Recommendations: ${reportData.recommendations}`, 25, yPosition);
+
+    // New page for detailed recommendations
+    doc.addPage();
+    
+    // Page 2 Header
+    doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+    doc.rect(0, 0, 210, 25, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(16);
+    doc.setFont(undefined, 'bold');
+    doc.text('Detailed Recommendations', 20, 18);
+
+    // Priority Recommendations
+    yPosition = 40;
+    const recommendations = [
+      {
+        priority: "High",
+        category: "Performance",
+        issue: "Optimize image loading and compression",
+        solution: "Implement lazy loading and convert images to WebP format",
+        impact: "Can improve page load time by up to 40%"
+      },
+      {
+        priority: "High",
+        category: "SEO",
+        issue: "Missing meta descriptions on multiple pages",
+        solution: "Add unique, compelling meta descriptions (150-160 chars) for each page",
+        impact: "Can increase organic click-through rates by 15-25%"
+      },
+      {
+        priority: "Medium",
+        category: "Security",
+        issue: "Update SSL configuration and security headers",
+        solution: "Implement latest TLS version and add security headers",
+        impact: "Enhanced user trust and security compliance"
+      },
+      {
+        priority: "Medium",
+        category: "Accessibility",
+        issue: "Improve color contrast and ARIA labels",
+        solution: "Adjust color schemes to meet WCAG standards and add proper ARIA attributes",
+        impact: "Makes content accessible to visually impaired users"
+      }
+    ];
+
+    recommendations.forEach((rec, index) => {
+      if (yPosition > 250) {
+        doc.addPage();
+        yPosition = 20;
+      }
+
+      // Priority badge
+      doc.setFillColor(rec.priority === "High" ? 239 : 245, rec.priority === "High" ? 68 : 158, rec.priority === "High" ? 68 : 11);
+      doc.roundedRect(20, yPosition - 8, 30, 12, 2, 2, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8);
+      doc.setFont(undefined, 'bold');
+      doc.text(rec.priority.toUpperCase(), 22, yPosition - 2);
+
+      // Category
+      doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+      doc.setFontSize(10);
+      doc.text(`[${rec.category}]`, 55, yPosition - 2);
+
+      yPosition += 8;
+
+      // Issue title
+      doc.setTextColor(darkColor[0], darkColor[1], darkColor[2]);
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'bold');
+      const issueLines = doc.splitTextToSize(rec.issue, 170);
+      doc.text(issueLines, 20, yPosition);
+      yPosition += issueLines.length * 6;
+
+      // Solution
+      doc.setFontSize(10);
+      doc.setFont(undefined, 'normal');
+      doc.setTextColor(lightColor[0], lightColor[1], lightColor[2]);
+      doc.text('Solution:', 20, yPosition);
+      yPosition += 8;
+      const solutionLines = doc.splitTextToSize(rec.solution, 170);
+      doc.text(solutionLines, 20, yPosition);
+      yPosition += solutionLines.length * 5;
+
+      // Impact
+      doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+      doc.text('Expected Impact:', 20, yPosition);
+      yPosition += 6;
+      const impactLines = doc.splitTextToSize(rec.impact, 170);
+      doc.text(impactLines, 20, yPosition);
+      yPosition += impactLines.length * 5 + 15;
+    });
+
+    // Footer on last page
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setTextColor(lightColor[0], lightColor[1], lightColor[2]);
+      doc.text(`Generated by Fixify | Page ${i} of ${pageCount}`, 20, 285);
+      doc.text(`Report ID: ${Date.now()}`, 150, 285);
+    }
+
+    // Save the PDF
+    const fileName = `fixify-analysis-${analyzedUrl.replace(/[^a-zA-Z0-9]/g, '-')}.pdf`;
+    doc.save(fileName);
     
     toast({
-      title: "Report Downloaded",
-      description: "Your comprehensive website analysis report has been downloaded as an HTML file.",
+      title: "PDF Report Downloaded",
+      description: "Your comprehensive website analysis report has been downloaded as a PDF file.",
     });
   };
 
